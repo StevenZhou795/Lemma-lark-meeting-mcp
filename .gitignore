@@ -9,5 +9,8 @@ existing-records.json
 payload.json
 receipt.json
 node_modules/
+dist/
+.npm-cache/
+/lark-app/data/
 __pycache__/
 /Lemma-lark-task-mcp/

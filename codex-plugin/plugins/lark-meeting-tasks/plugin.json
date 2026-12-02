@@ -1,0 +1,16 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "lark-meeting-tasks",
+  "version": "0.1.0",
+  "description": "从会议逐字稿提取任务，核对人员与重复记录，并按用户要求写入 Lark Base。Windows 桌面本地 MCP。",
+  "keywords": ["lark", "meetings", "bitable"],
+  "extensions": {
+    "com.openai": {
+      "onboardingSkill": "./skills/lark-meeting-setup/SKILL.md",
+      "interface": {
+        "displayName": "Lark 会议任务助手",
+        "shortDescription": "会议任务提取、查重与多维表格导入（Windows）"
+      }
+    }
+  }
+}

@@ -102,8 +102,8 @@ def canonical(value, field):
 
 
 def prepare(args):
-    target = load(ROOT / "target.json")
-    drafts = load(ROOT / "task-drafts.json")
+    target = load(getattr(args, "target", ROOT / "target.json"))
+    drafts = load(getattr(args, "drafts", ROOT / "task-drafts.json"))
     mapping = load(args.mapping)
     schema = load(args.schema)
     existing = load(args.existing)
@@ -232,6 +232,8 @@ def prepare(args):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--target", default=ROOT / "target.json")
+    parser.add_argument("--drafts", default=ROOT / "task-drafts.json")
     parser.add_argument("--mapping", required=True)
     parser.add_argument("--schema", required=True)
     parser.add_argument("--existing", required=True)

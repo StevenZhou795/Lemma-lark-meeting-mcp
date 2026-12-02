@@ -1,5 +1,15 @@
 # Lark 会议任务导入
 
+## Lark 应用后台入口（2026-12-02）
+
+已新增独立的 [Lark 私聊机器人后台](lark-app/README.md)，用于同事向现有应用发送逐字稿、预览任务并确认导入固定团队表。使用官方 Node SDK 长连接、应用身份、用户白名单及 SQLite 批次回执。需要 Node.js 24+、本机配置 Lark 应用/OpenAI API、指定表及人员映射；不会继承本目录个人 OAuth 或自动部署/发消息。
+
+## Codex 插件分发（2026-12-02）
+
+已整理独立的 Windows 桌面插件及团队 marketplace，见 [安装说明](codex-plugin/INSTALL.md)。干净分发源码位于 `codex-plugin/`；`python .\package-plugin.py` 仅按显式文件白名单生成 `dist/lark-meeting-tasks-0.1.0.zip`（插件）和 `dist/lark-meeting-tools-0.1.0.zip`（含 marketplace 的团队包）。输出已存在时拒绝覆盖。
+
+不要分享本仓库整个目录；插件包不包含本机凭据、历史任务数据、目标表 ID 或人员映射。每位用户需要独立配置和授权。客户端安装与端到端验证尚未执行；没有公开上架。
+
 当前状态（2026-11-25）：按用户新规则补填 Project、支持多人 Owner，并明确采用 sitter → Zita。累计新增 28 条任务；原 13 条已使用 batchUpdate 按真实记录 ID 覆盖并全部回读确认，本次覆盖没有新增记录，线上全表仍为 59 条。28 条任务的 Project/Owner 均已核对。另有 5 项待业务定案或语义合并、2 项排除。详见 `revision-status.local.md`、`receipt-project-owner-revision.local.json` 和 `overwrite-13-receipt.local.json`；本地报告不提交到版本控制。历史会议日期不明，未据当前日期推算截止日。`payload-overwrite-ready.local.json` 已应用，不应再次提交。
 
 用户提供的 `C:/Users/stevenzhou/Downloads/.codex-plugin` 只有 `plugin.json`，相邻 `.app.json` 只有应用标识。它们不是 MCP 服务端源码，修改清单无法增加 Base 工具。已连接的两个 Lark MCP 只有知识文档能力，没有本次所需的 Base 字段/记录读写接口。

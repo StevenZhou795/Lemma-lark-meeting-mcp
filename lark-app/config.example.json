@@ -1,0 +1,14 @@
+{
+  "app_id": "",
+  "allowed_users": [],
+  "target": { "app_token": "", "table_id": "" },
+  "fields": { "task": "", "project": "", "owner": "", "priority": "", "deadline": "" },
+  "priorities": { "high": "", "normal": "" },
+  "owners": {},
+  "max_transcript_chars": 20000,
+  "max_file_bytes": 2097152,
+  "max_file_transcript_chars": 200000,
+  "max_tasks": 30,
+  "max_pending_messages": 100,
+  "preview_ttl_hours": 24
+}
