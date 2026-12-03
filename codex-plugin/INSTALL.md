@@ -1,5 +1,7 @@
 # 安装 Lark 会议任务助手
 
+完整中文说明见 [Codex 插件安装与使用指南](GUIDE.zh-CN.md)（2026-12-03）：包括环境准备、个人 OAuth、只读验收、提取/审核/导入提示词及故障处理。下文保留简版安装步骤。
+
 此目录是团队 marketplace 根目录，包含 `.agents/plugins/marketplace.json` 和 `plugins/lark-meeting-tasks/`。请解压整个 `lark-meeting-tools-0.1.0.zip` 到固定路径，保留隐藏目录及相对结构，不单独复制清单。
 
 ## 本机安装

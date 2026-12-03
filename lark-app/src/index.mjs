@@ -84,6 +84,16 @@ process.on('SIGINT', shutdown);
 process.on('SIGTERM', shutdown);
 process.on('uncaughtException', fatal);
 process.on('unhandledRejection', fatal);
+if (config.group_chat_enabled) {
+  try {
+    config.botOpenId = await gateway.botOpenId();
+    console.log('Group @mention routing enabled for allowlisted users.');
+  } catch (error) {
+    // Text commands fail closed without a verified bot ID. Authenticated group
+    // TXT uploads still use the tenant/user gate and the current app's resources.
+    console.error(`Group routing unavailable: ${JSON.stringify(safeError(error, 'bot.info'))}`);
+  }
+}
 await ws.start({ eventDispatcher: dispatcher });
-console.log('Lark private-chat worker started. Credentials and message content are not logged.');
+console.log('Lark meeting worker started. Credentials and message content are not logged.');
 await tick();

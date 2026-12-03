@@ -2,19 +2,80 @@
 
 ## Lark 应用后台入口（2026-12-02）
 
-已新增独立的 [Lark 私聊机器人后台](lark-app/README.md)，用于同事向现有应用发送逐字稿、预览任务并确认导入固定团队表。使用官方 Node SDK 长连接、应用身份、用户白名单及 SQLite 批次回执。需要 Node.js 24+、本机配置 Lark 应用/OpenAI API、指定表及人员映射；不会继承本目录个人 OAuth 或自动部署/发消息。
+已新增独立的 [Lark 机器人后台](lark-app/README.md)，用于同事私聊或群内 @现有应用机器人发送逐字稿、预览任务并确认导入固定团队表。群 TXT 当前采用“上传后回复文件并 @识别”的模式，读取成功后在原会话完成文件批次全流程；暂不申请群全部消息权限。使用官方 Node SDK 长连接、应用身份、用户白名单及 SQLite 批次回执。需要 Node.js 24+、本机配置 Lark 应用/OpenAI API、指定表及人员映射；不会继承本目录个人 OAuth 或自动部署/发消息。
+
+### 配置与运行手册
+
+完整配置和运行说明维护在 **[lark-app/README.md](lark-app/README.md)**：
+
+| 内容 | 入口 |
+|---|---|
+| Lark 应用、权限、事件、Base 授权、OpenAI 凭据的配置顺序 | [配置顺序与身份关系](lark-app/README.md#配置顺序与身份关系) |
+| `.env`、目标表、字段、Owner 与 allowed_users 的区别及迁移 | [本机配置](lark-app/README.md#1-本机配置) |
+| 已有应用增加机器人、长连接事件和应用身份权限 | [Lark 开发者后台](lark-app/README.md#2-lark-开发者后台) |
+| Lark → Node 后台 → OpenAI API → 预览 → Base 的时序与代码位置 | [端到端运行流程](lark-app/README.md#端到端运行流程与代码位置) |
+| TXT 上传、指定会议日期、确认导入、状态和回读 | [同事使用](lark-app/README.md#4-同事使用) |
+| 全部机器人命令、准确格式、用途和模型/写表影响 | [全部命令列表](lark-app/README.md#全部命令列表与用途) |
+| tenant_mismatch、白名单、99991672、模型 400/429 的处理 | [故障定位表](lark-app/README.md#故障定位表) |
+| 当前已验证结果及尚待用户验证的部分 | [验证记录与验收顺序](lark-app/README.md#验证记录与验收顺序) |
+
+机器人运行路径为：同事私聊或群内 @ → Lark 官方 SDK 长连接 → 本地 SQLite 收件队列 → 读取目标表字段和既有任务 → 调用 OpenAI Chat Completions → 本地规则校验 → 返回任务预览 → 提交人确认 → 刷新查重 → 新增 Base 记录 → 读回核对。群 TXT 先回复原文件并 @发送 `识别文件`，仅按引用消息 ID 读取与下载；识别成功后发送 `提取文件` 才进入模型流程。@仅触发指令，实际文件读取仍需已有 API 权限；平台拒绝时不绕过授权。
+
+以下三种入口使用不同启动方式，选择实际需要的入口：
+
+| 入口 | 使用者 | 启动/安装方式 | Lark 调用身份 |
+|---|---|---|---|
+| Lark 机器人后台 | 在 Lark 私聊或群内 @机器人的同事 | 在 `lark-app/` 执行 `npm start`，常驻运行 | 应用身份，固定团队表 |
+| Codex 插件 | 已安装 Codex 插件的用户 | 安装团队 marketplace，按插件说明配置/登录 | 当前插件用户 OAuth |
+| 原 IDE/MCP 工具 | 在 IDE 中执行导入的维护者 | 根目录 `start.ps1` 与 MCP 配置 | 当前 MCP 用户 OAuth |
+
+机器人后台直接使用 Lark SDK 和 OpenAI API，不运行 `prepare-import.py`，也不经过 Codex 插件。模型 Key 所属项目必须具有相应模型权限、余额和额度；仅开通 Lark 权限不能替代模型配置。配置完成不等于业务链路已验收，实际状态见运行手册末尾。
+
+### Lark 机器人命令速查
+
+群内文字命令均需通过 @选择器选中机器人；批次命令只操作当前用户在原会话创建的批次。下表按私聊写法列出，完整输入示例、参数和状态条件见 [全部命令列表](lark-app/README.md#全部命令列表与用途)。
+
+| 命令 | 用途 |
+|---|---|
+| `帮助` | 查看用法；群内只 @机器人也返回帮助 |
+| `检查连接` | 实时只读检查目标 Base 字段和全表记录 |
+| `我的批次` | 查看当前会话中本人最近 10 批 |
+| `识别文件` / `读取TXT` | 回复本人上传的原 TXT 消息后识别，返回文件批次；两者同义 |
+| `提取` + 换行 + `原文` | 日期未知时，从粘贴文字提取任务预览 |
+| `提取 YYYY-MM-DD` + 换行 + `原文` | 指定实际会议日期后，从文字提取预览 |
+| `提取文件 批次号` | 日期未知时，从已读取的 TXT 提取预览 |
+| `提取文件 批次号 YYYY-MM-DD` | 指定实际会议日期后，从 TXT 提取预览 |
+| `预览 批次号` | 查看已保存的任务计划和证据 |
+| `状态 批次号` | 查看本地批次状态及已有记录 ID |
+| `确认导入 批次号` | 刷新查重、实际新增记录并读回核对 |
+| `取消 批次号` | 取消未提交的文件/预览，不撤销已写记录 |
+| `核对 批次号` | 仅重读已有记录 ID 对应的字段，不重新新增 |
+| `确认任务 批次号 任务编号` | 确认行动及导入意向，通过校验后进入可导入预览，最后统一确认 |
+| `不导入 批次号 任务编号` | 明确排除该项并记录审核结论 |
+| `审核跳过 批次号 任务编号` | 将重复跳过项标记为已审核 |
+| `审核记录 批次号` | 查看逐项审核历史、操作者及时间 |
+
+支持直接发送自然语言，群内先 @机器人，例如“请提取下面的会议任务：……”“查看最新批次”“第2条任务不导入”。回复原 TXT 并 @机器人说“请提取这份会议文件”可读取并提取；沿用本人/原会话及现有资源权限。后台必须持续运行。详见 [自然语言用法](lark-app/README.md#4-同事使用)。
+
+自然语言先调用收费意图模型，需要提取时再调用任务模型；准确的固定命令绕过意图模型。只有符合条件的 `确认导入` 会新增 Base 记录，自然语言导入请求会先展示预览并提示该确认命令。查询和识别仍可能读 Lark 或发送回复。命令中的批次号、日期必须替换为实际值，方括号等文档占位符不要原样发送。
 
 ## Codex 插件分发（2026-12-02）
+
+首次安装与日常使用见 [Codex 插件安装与使用指南](codex-plugin/GUIDE.zh-CN.md)（2026-12-03），涵盖团队包安装、个人 OAuth、只读验证、任务提取/审核/导入及故障处理。
 
 已整理独立的 Windows 桌面插件及团队 marketplace，见 [安装说明](codex-plugin/INSTALL.md)。干净分发源码位于 `codex-plugin/`；`python .\package-plugin.py` 仅按显式文件白名单生成 `dist/lark-meeting-tasks-0.1.0.zip`（插件）和 `dist/lark-meeting-tools-0.1.0.zip`（含 marketplace 的团队包）。输出已存在时拒绝覆盖。
 
 不要分享本仓库整个目录；插件包不包含本机凭据、历史任务数据、目标表 ID 或人员映射。每位用户需要独立配置和授权。客户端安装与端到端验证尚未执行；没有公开上架。
 
-当前状态（2026-11-25）：按用户新规则补填 Project、支持多人 Owner，并明确采用 sitter → Zita。累计新增 28 条任务；原 13 条已使用 batchUpdate 按真实记录 ID 覆盖并全部回读确认，本次覆盖没有新增记录，线上全表仍为 59 条。28 条任务的 Project/Owner 均已核对。另有 5 项待业务定案或语义合并、2 项排除。详见 `revision-status.local.md`、`receipt-project-owner-revision.local.json` 和 `overwrite-13-receipt.local.json`；本地报告不提交到版本控制。历史会议日期不明，未据当前日期推算截止日。`payload-overwrite-ready.local.json` 已应用，不应再次提交。
+## 原 IDE/MCP 导入流程与历史记录
+
+历史状态（2026-11-25）：按用户新规则补填 Project、支持多人 Owner，并明确采用 sitter → Zita。累计新增 28 条任务；原 13 条已使用 batchUpdate 按真实记录 ID 覆盖并全部回读确认，本次覆盖没有新增记录，线上全表仍为 59 条。28 条任务的 Project/Owner 均已核对。另有 5 项待业务定案或语义合并、2 项排除。详见 `revision-status.local.md`、`receipt-project-owner-revision.local.json` 和 `overwrite-13-receipt.local.json`；本地报告不提交到版本控制。历史会议日期不明，未据当前日期推算截止日。`payload-overwrite-ready.local.json` 已应用，不应再次提交。
 
 用户提供的 `C:/Users/stevenzhou/Downloads/.codex-plugin` 只有 `plugin.json`，相邻 `.app.json` 只有应用标识。它们不是 MCP 服务端源码，修改清单无法增加 Base 工具。已连接的两个 Lark MCP 只有知识文档能力，没有本次所需的 Base 字段/记录读写接口。
 
 方案复用 [Lark 官方 OpenAPI MCP](https://github.com/larksuite/lark-openapi-mcp)，不自行维护另一套鉴权和 Lark API 服务。独立命名为 `lark_meeting_tasks`，不替换现有知识库 MCP。
+
+下面的配置、DPAPI 凭据和历史导入说明属于原 IDE/MCP 入口；机器人后台按上方独立运行手册配置。2026-11-25 的写入授权和任务回执只适用于对应历史导入，不赋予后来安装插件或使用机器人的用户自动写入权限。
 
 ## 文件
 
@@ -39,7 +100,7 @@
 3. 在用户自己的 PowerShell 执行：
 
    ```powershell
-   Set-Location -LiteralPath 'J:\Vismed\Lemma-Website\testing\lark-meeting-mcp'
+   Set-Location -LiteralPath 'J:\Vismed\lark-meeting-mcp'
    .\configure.ps1
    .\start.ps1 -Mode login
    ```
@@ -81,7 +142,7 @@ Codex 可使用全局或受信任项目的 `.codex/config.toml`；见 [官方 MC
 Python 3.10+，无需额外依赖。将 mapping.example.json 另存为 mapping.local.json，按 WORKFLOW.md 填真实映射与所选任务 ID。四份会议均纳入候选；只导入确认是行动、人员映射明确且查重后未存在的任务。
 
 ```powershell
-Set-Location -LiteralPath 'J:\Vismed\Lemma-Website\testing\lark-meeting-mcp'
+Set-Location -LiteralPath 'J:\Vismed\lark-meeting-mcp'
 python .\prepare-import.py --mapping .\mapping.local.json --schema .\schema.json --existing .\existing-records.json --output .\payload.json
 ```
 
@@ -95,4 +156,4 @@ Start date 本次保持 omit。以后新任务把 start_date_policy 设为 proce
 
 写入是线上数据变更。返回成功后保存 record_id，并使用 batchGet 回读确认内容、人员、标签、日期。超时或返回不确定先查询，不直接重试。这个准备器只有本地精确查重，不能提供并发严格幂等保证。旧任务存在但字段不同，先说明冲突，不静默覆盖。
 
-尚未运行任何测试、构建、lint、浏览器自动检查或脚本试运行，遵守仓库 AGENTS.md。浏览器交互尝试未能读取目标表，不是线上数据检查通过。当前所有内容仅做本地源文件阅读与实现。
+原 IDE/MCP 准备阶段未运行测试、构建、lint 或浏览器自动检查；早期浏览器尝试也不代表数据检查通过。后续任务写入与回读以相应历史回执为准。新增的 Lark 机器人后台已另行通过 41 项离线测试，用户已反馈只读连接成功；模型提取、TXT、群聊和写表的分阶段验收状态见 [机器人验证记录](lark-app/README.md#验证记录与验收顺序)。不要将这些不同阶段的验证结果互相替代。

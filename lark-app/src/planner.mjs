@@ -32,22 +32,30 @@ export function deadlineValue(raw, meetingDate) {
 const options = field => (field.property?.options || []).map(option => option.name);
 const labelValue = (field, label) => field.type === 4 ? [label] : label;
 
-export function makePlan(tasks, transcript, meetingDate, fields, existing, config) {
+export function makePlan(tasks, transcript, meetingDate, fields, existing, config, reviews = {}) {
   if (!Array.isArray(tasks) || tasks.length > config.max_tasks) throw new Error('INVALID_MODEL_TASKS');
-  const ready = [], blocked = [], skipped = [];
+  const ready = [], blocked = [], skipped = [], excluded = [];
   const existingIds = new Set(existing.map(r => r.record_id));
   const titles = new Set(existing.map(r => normalize(r.fields?.[fields.task.field_name])));
   tasks.forEach((task, index) => {
+    const review = reviews[index + 1];
+    if (review?.decision === 'exclude') {
+      excluded.push({ index: index + 1, task: task?.task || '', reason: '提交人已确认不导入', review });
+      return;
+    }
+    if (review?.decision === 'import') task = { ...task, decision_status: 'action' };
+    const skip = reason => skipped.push({ index: index + 1, task: task.task, reason,
+      ...(review?.decision === 'skip' ? { review } : {}) });
     const fail = reason => blocked.push({ index: index + 1, task: typeof task?.task === 'string' ? task.task.slice(0, 500) : '', reason });
     if (!task || typeof task.task !== 'string' || !task.task.trim() || task.task.length > 500) return fail('任务标题无效');
     if (typeof task.evidence !== 'string' || !task.evidence.trim() || task.evidence.length > 2000 || !transcript.includes(task.evidence)) return fail('缺少可核对的逐字原文证据，或引用超过 2000 字符');
     if (task.decision_status !== 'action') return fail('仍是建议或未确定行动');
     if (task.duplicate_of) {
       if (!existingIds.has(task.duplicate_of)) return fail('相似任务记录 ID 无法核实');
-      return skipped.push({ task: task.task, reason: `模型建议与 ${task.duplicate_of} 语义重复，保守跳过；需人工核对` });
+      return skip(`模型建议与 ${task.duplicate_of} 语义重复，保守跳过；需人工核对`);
     }
     const title = normalize(task.task);
-    if (titles.has(title)) return skipped.push({ task: task.task, reason: '已有同名任务或本批重复' });
+    if (titles.has(title)) return skip('已有同名任务或本批重复');
     if (!Array.isArray(task.owners) || !task.owners.length || task.owners.some(name => !config.owners[name]?.verified || !task.evidence.includes(name))) {
       return fail('负责人未在该任务原文证据中明确出现或未配置同应用账号');
     }
@@ -67,10 +75,10 @@ export function makePlan(tasks, transcript, meetingDate, fields, existing, confi
       values[fields.deadline.field_name] = deadline;
     }
     titles.add(title);
-    ready.push({ task: task.task.trim(), owners: task.owners, project: task.project, priority,
+    ready.push({ index: index + 1, ...(review?.decision === 'import' ? { review } : {}), task: task.task.trim(), owners: task.owners, project: task.project, priority,
       deadline: values[fields.deadline.field_name] ?? null, evidence: task.evidence, fields: values });
   });
-  return { ready, blocked, skipped };
+  return { ready, blocked, skipped, excluded };
 }
 
 export function equalField(value, expected, field) {

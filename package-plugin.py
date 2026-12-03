@@ -28,6 +28,7 @@ if __name__ == "__main__":
     plugin_entries = [(SOURCE / PLUGIN / name, name) for name in FILES]
     marketplace_entries = [
         (SOURCE / "INSTALL.md", "INSTALL.md"),
+        (SOURCE / "GUIDE.zh-CN.md", "GUIDE.zh-CN.md"),
         (SOURCE / ".agents/plugins/marketplace.json", ".agents/plugins/marketplace.json"),
         *[(source, PLUGIN + name) for source, name in plugin_entries],
     ]

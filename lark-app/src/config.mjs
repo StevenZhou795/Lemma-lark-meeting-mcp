@@ -13,6 +13,10 @@ export function loadConfig(env = process.env) {
   if (!Array.isArray(config.allowed_users) || !config.allowed_users.length || config.allowed_users.some(id => !/^ou_[\w]+$/.test(id))) {
     throw new Error('allowed_users 必须填写允许使用机器人的同应用 open_id');
   }
+  config.group_chat_enabled ??= false;
+  if (typeof config.group_chat_enabled !== 'boolean') throw new Error('group_chat_enabled 必须是 true 或 false');
+  config.group_file_mode ??= 'reply';
+  if (!['reply', 'direct'].includes(config.group_file_mode)) throw new Error('group_file_mode 必须是 reply 或 direct');
   for (const key of ['app_token', 'table_id']) {
     if (!/^[a-zA-Z0-9_]+$/.test(config.target?.[key] || '')) throw new Error(`target.${key} 未配置`);
   }

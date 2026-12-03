@@ -18,6 +18,23 @@ export class LarkGateway {
       throw Object.assign(new Error('LARK_REQUEST_FAILED', { cause }), { safeDetails: details });
     }
   }
+  async botOpenId() {
+    const bot = await this.request('bot.info', async () => {
+      const result = await this.client.request({ method: 'GET', url: '/open-apis/bot/v3/info' });
+      // This legacy API uses "bot", rather than the usual "data" envelope.
+      return { ...result, data: result?.bot };
+    });
+    if (!/^ou_[\w]+$/.test(bot?.open_id || '')) throw new Error('LARK_INVALID_BOT_INFO');
+    return bot.open_id;
+  }
+  async getMessage(messageId) {
+    const data = await this.request('messages.get', () => this.client.im.message.get({
+      path: { message_id: messageId }, params: { user_id_type: 'open_id' },
+    }));
+    const message = data?.items?.find(item => item.message_id === messageId);
+    if (!message) throw new Error('LARK_INVALID_MESSAGE');
+    return message;
+  }
   async listAll(method, extra = {}, operation = 'records.list') {
     const items = [], tokens = new Set();
     let page_token;

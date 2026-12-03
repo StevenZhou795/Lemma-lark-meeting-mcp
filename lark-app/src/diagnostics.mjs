@@ -1,4 +1,4 @@
-const operations = new Set(['fields.list', 'records.list', 'records.create', 'records.get', 'messages.send', 'messages.resource.get']);
+const operations = new Set(['fields.list', 'records.list', 'records.create', 'records.get', 'messages.send', 'messages.resource.get', 'messages.get', 'bot.info']);
 const networkCodes = new Set(['ECONNRESET', 'ETIMEDOUT', 'ECONNREFUSED', 'ENOTFOUND', 'EAI_AGAIN', 'ECONNABORTED', 'ERR_NETWORK', 'ERR_BAD_RESPONSE', 'ERR_BAD_REQUEST']);
 const number = value => typeof value === 'number' && Number.isFinite(value) ? value : undefined;
 const requestId = value => typeof value === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(value) ? value : undefined;

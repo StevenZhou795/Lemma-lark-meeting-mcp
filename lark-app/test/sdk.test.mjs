@@ -9,6 +9,8 @@ test('installed official SDK supports the exact gateway routes and payloads with
   const logger = Object.fromEntries(['trace', 'debug', 'info', 'warn', 'error'].map(key => [key, () => {}]));
   const httpInstance = { request: async request => {
     calls.push(request);
+    if (request.url.endsWith('/bot/v3/info')) return { code: 0, bot: { open_id: 'ou_bot', app_name: 'Test Bot' } };
+    if (request.url.endsWith('/messages/om_quoted')) return { code: 0, data: { items: [{ message_id: 'om_quoted', msg_type: 'file', chat_id: 'oc1' }] } };
     if (request.url.includes('/resources/')) return { data: Readable.from([Buffer.from('会议决定由 Alice 整理价格表。')]), headers: {} };
     if (request.url.endsWith('/batch_create')) return { code: 0, data: { records: [{ record_id: 'rec1' }] } };
     if (request.url.endsWith('/records/rec1')) return { code: 0, data: { record: { record_id: 'rec1', fields: { Task: 'Demo' } } } };
@@ -35,4 +37,10 @@ test('installed official SDK supports the exact gateway routes and payloads with
   assert.equal(calls.at(-1).url, 'https://open.larksuite.com/open-apis/im/v1/messages/om1/resources/file_test');
   assert.equal(calls.at(-1).params.type, 'file');
   assert.equal(calls.at(-1).responseType, 'stream');
+  assert.equal(await gateway.botOpenId(), 'ou_bot');
+  assert.equal(calls.at(-1).url, 'https://open.larksuite.com/open-apis/bot/v3/info');
+  assert.equal(calls.at(-1).method, 'GET');
+  assert.equal((await gateway.getMessage('om_quoted')).message_id, 'om_quoted');
+  assert.equal(calls.at(-1).url, 'https://open.larksuite.com/open-apis/im/v1/messages/om_quoted');
+  assert.equal(calls.at(-1).params.user_id_type, 'open_id');
 });

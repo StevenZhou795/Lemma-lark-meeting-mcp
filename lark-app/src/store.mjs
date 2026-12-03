@@ -27,6 +27,12 @@ export class Store {
     if (!this.db.prepare('PRAGMA table_info(messages)').all().some(column => column.name === 'attachment')) {
       this.db.exec('ALTER TABLE messages ADD COLUMN attachment TEXT');
     }
+    if (!this.db.prepare('PRAGMA table_info(messages)').all().some(column => column.name === 'chat_type')) {
+      this.db.exec("ALTER TABLE messages ADD COLUMN chat_type TEXT NOT NULL DEFAULT 'p2p'");
+    }
+    if (!this.db.prepare('PRAGMA table_info(messages)').all().some(column => column.name === 'reply_to')) {
+      this.db.exec('ALTER TABLE messages ADD COLUMN reply_to TEXT');
+    }
     // A crash may have occurred after a remote write. Never automatically replay it.
     this.db.exec(`UPDATE messages SET state='interrupted' WHERE state='processing';
       UPDATE jobs SET state='uncertain' WHERE state='importing';
@@ -37,8 +43,8 @@ export class Store {
     if (this.db.prepare("SELECT COUNT(*) AS n FROM messages WHERE state IN ('pending','processing')").get().n >= limit) {
       throw new Error('QUEUE_FULL'); // Do not ACK: allow platform redelivery.
     }
-    this.db.prepare('INSERT INTO messages(id,sender,chat,text,scope,created,attachment) VALUES(?,?,?,?,?,?,?)')
-      .run(message.id, message.sender, message.chat, message.text, message.scope, Date.now(), message.attachment ? JSON.stringify(message.attachment) : null);
+    this.db.prepare('INSERT INTO messages(id,sender,chat,text,scope,created,attachment,chat_type,reply_to) VALUES(?,?,?,?,?,?,?,?,?)')
+      .run(message.id, message.sender, message.chat, message.text, message.scope, Date.now(), message.attachment ? JSON.stringify(message.attachment) : null, message.chat_type || 'p2p', message.reply_to || null);
     return true;
   }
   next() {
@@ -59,6 +65,12 @@ export class Store {
   }
   listJobs(sender, chat) {
     return this.db.prepare('SELECT id,state FROM jobs WHERE sender=? AND chat=? ORDER BY created DESC LIMIT 10').all(sender, chat);
+  }
+  findFileJob(sender, chat, messageId, fingerprint) {
+    const row = this.db.prepare(`SELECT id FROM jobs WHERE sender=? AND chat=?
+      AND json_extract(payload,'$.sourceFile.messageId')=? AND json_extract(payload,'$.fingerprint')=?
+      ORDER BY created DESC LIMIT 1`).get(sender, chat, messageId, fingerprint);
+    return row ? this.getJob(row.id) : null;
   }
   updateJob(id, state, payload) {
     this.db.prepare('UPDATE jobs SET state=?,payload=? WHERE id=?').run(state, JSON.stringify(payload), id);

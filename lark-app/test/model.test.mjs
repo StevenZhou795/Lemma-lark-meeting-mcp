@@ -3,9 +3,29 @@ import assert from 'node:assert/strict';
 import { extractTasks } from '../src/model.mjs';
 import { loadConfig } from '../src/config.mjs';
 import { safeError } from '../src/diagnostics.mjs';
+import { routePrompt } from '../src/prompt.mjs';
 
 const input = { transcript: 'PRIVATE_TRANSCRIPT', meetingDate: null, fields: { project: { property: { options: [] } }, task: { field_name: 'Task' } },
   existing: [], config: { owners: {}, max_tasks: 30, apiKey: 'SECRET_KEY', model: 'gpt-6.1-sol' } };
+
+test('intent model sends bounded metadata and rejects non-allowlisted operations', async () => {
+  let request;
+  const fetchImpl = async (_url, options) => { request = JSON.parse(options.body);
+    return new Response(JSON.stringify({ choices: [{ finish_reason: 'stop', message: { content: '{"action":"shell"}' } }] })); };
+  await assert.rejects(routePrompt({ text: '你好', jobs: [], hasReply: false, config: input.config, fetchImpl }), /MODEL_INVALID_JSON/);
+  assert.equal(request.store, false);
+  assert.equal(request.model, input.config.model);
+  assert.equal(request.messages.some(m => m.content.includes('SECRET_KEY')), false);
+});
+
+test('intent errors identify routing and suppress provider content', async () => {
+  const fetchImpl = async () => new Response(JSON.stringify({ error: { code: 'insufficient_quota', message: 'SECRET_KEY' } }), { status: 429 });
+  await assert.rejects(routePrompt({ text: '你好', jobs: [], config: input.config, fetchImpl }), error => {
+    assert.equal(safeError(error).operation, 'model.route');
+    assert.equal(JSON.stringify(safeError(error)).includes('SECRET_KEY'), false);
+    return true;
+  });
+});
 
 test('invalid model display names fail configuration before credentials or network are used', () => {
   assert.throws(() => loadConfig({ LARK_APP_ID:'app', LARK_APP_SECRET:'secret', LARK_TENANT_KEY:'t',

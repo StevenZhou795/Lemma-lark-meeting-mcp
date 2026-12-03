@@ -1,6 +1,8 @@
 {
   "app_id": "",
   "allowed_users": [],
+  "group_chat_enabled": false,
+  "group_file_mode": "reply",
   "target": { "app_token": "", "table_id": "" },
   "fields": { "task": "", "project": "", "owner": "", "priority": "", "deadline": "" },
   "priorities": { "high": "", "normal": "" },

@@ -1,4 +1,4 @@
-async function modelHttpError(response) {
+export async function modelHttpError(response, operation = 'model.extract') {
   let body;
   try { body = await response.json(); } catch { /* Never emit a raw response. */ }
   const codes = new Set(['invalid_value', 'invalid_parameter', 'unsupported_parameter', 'unsupported_value',
@@ -16,7 +16,7 @@ async function modelHttpError(response) {
     : ['rate_limit_exceeded', 'slow_down'].includes(error?.code) || ['rate_limit_error', 'tokens', 'requests'].includes(error?.type) ? 'rate_limit' : undefined;
   const retry = response.headers?.get('retry-after');
   const retrySeconds = typeof retry === 'string' && /^\d+(?:\.\d+)?$/.test(retry) ? Math.ceil(Number(retry)) : null;
-  const details = { operation: 'model.extract', http_status: response.status, local_code: `MODEL_HTTP_${response.status}`,
+  const details = { operation, http_status: response.status, local_code: `MODEL_HTTP_${response.status}`,
     ...(codes.has(error?.code) ? { model_code: error.code } : {}),
     ...(types.has(error?.type) ? { model_type: error.type } : {}),
     ...(params.has(error?.param) ? { parameter: error.param } : {}),
