@@ -7,7 +7,7 @@
         "-NoProfile",
         "-NonInteractive",
         "-File",
-        "J:/Vismed/Lemma-Website/testing/lark-meeting-mcp/start.ps1"
+        "./start.ps1"
       ]
     }
   }

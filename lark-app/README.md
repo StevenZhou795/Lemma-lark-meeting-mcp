@@ -34,7 +34,7 @@
 在 `lark-app` 目录准备配置（文件已经存在时不要覆盖）：
 
 ```powershell
-Set-Location -LiteralPath 'J:\Vismed\lark-meeting-mcp\lark-app'
+Set-Location -LiteralPath './lark-app'
 if (-not (Test-Path -LiteralPath .env)) { Copy-Item -LiteralPath .env.example -Destination .env }
 if (-not (Test-Path -LiteralPath config.local.json)) { Copy-Item -LiteralPath config.example.json -Destination config.local.json }
 ```

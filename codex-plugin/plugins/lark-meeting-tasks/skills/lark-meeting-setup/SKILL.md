@@ -1,15 +1,15 @@
 ---
 name: lark-meeting-setup
-description: 配置 Lark 会议任务插件的 Windows 本地凭据、用户 OAuth 和目标表，或排查插件连接问题。
+description: 配置 Lark 會議任務插件的 Windows 本地憑據、用戶 OAuth 和目標表，或排查插件連接問題。
 ---
 
-本插件使用固定版本的 Lark 官方 OpenAPI MCP，通过本机 stdio 运行；不是远程托管连接，也不是 Lark 机器人。
+本插件使用固定版本的 Lark 官方 OpenAPI MCP，通過本機 stdio 運行；不是遠程托管連接，也不是 Lark 機器人。
 
-1. 读取插件根目录的 `README.md`（本文件向上两层），按其步骤指导用户完成配置。需要 Windows、Node.js 20+、npx 和能访问目标表的 Lark 国际版账号。Python 3.10+ 仅用于可选的离线参数准备器。
-2. 让用户在自己的 PowerShell 中运行插件 `scripts/configure.ps1`，再运行 `scripts/start.ps1 -Mode login`。App Secret 只在本机隐藏输入，不要求用户贴到聊天。配置脚本仅写本机用户目录；登录会联网、打开授权页并保存个人会话，不写 Base。
-3. 应用权限需要覆盖字段读取、记录查询/新增/批量更新及可选的按企业邮箱解析人员。用户也必须具有目标 Base 权限。需要管理员审核的应用权限由管理员处理，安装插件不代表已获授权。
-4. 插件 MCP 配置使用 `${PLUGIN_ROOT}`，不修改用户全局 MCP 配置。若已经单独配置同名旧 MCP，指导用户只启用一种连接，避免重复工具。不要擅自删除配置。
-5. 安装或重新授权后，在新对话确认实际可用的工具。检查 `bitable.v1.appTableField.list`、`appTableRecord.list/search/batchGet/batchCreate/batchUpdate` 和 `contact.v3.user.batchGetId` 对应工具；名称可能被客户端规范化。仅配置存在不能证明连接成功。
-6. 请用户指定目标 Base 和 table，保存在用户选择的工作目录；不继承插件作者的表 ID、人员别名、历史回执或写入许可。读取和写入的范围以当前请求为准。
+1. 讀取插件根目錄的 `README.md`（本文件向上兩層），按其步驟指導用戶完成配置。需要 Windows、Node.js 20+、npx 和能訪問目標表的 Lark 國際版帳號。Python 3.10+ 僅用於可選的離線參數準備器。
+2. 讓用戶在自己的 PowerShell 中運行插件 `scripts/configure.ps1`，再運行 `scripts/start.ps1 -Mode login`。App Secret 只在本機隱藏輸入，不要求用戶貼到聊天。配置腳本僅寫本機用戶目錄；登錄會聯網、打開授權頁並保存個人會話，不寫 Base。
+3. 應用權限需要覆蓋字段讀取、記錄查詢/新增/批量更新及可選的按企業郵箱解析人員。用戶也必須具有目標 Base 權限。需要管理員審核的應用權限由管理員處理，安裝插件不代表已獲授權。
+4. 插件 MCP 配置使用 `${PLUGIN_ROOT}`，不修改用戶全局 MCP 配置。若已經單獨配置同名舊 MCP，指導用戶只啟用一種連接，避免重複工具。不要擅自刪除配置。
+5. 安裝或重新授權後，在新對話確認實際可用的工具。檢查 `bitable.v1.appTableField.list`、`appTableRecord.list/search/batchGet/batchCreate/batchUpdate` 和 `contact.v3.user.batchGetId` 對應工具；名稱可能被客戶端規范化。僅配置存在不能證明連接成功。
+6. 請用戶指定目標 Base 和 table，保存在用戶選擇的工作目錄；不繼承插件作者的表 ID、人員別名、歷史回執或寫入許可。讀取和寫入的範圍以當前請求為準。
 
-用户要求诊断时，优先读取脱敏错误；不展示凭据、Token、完整环境变量或 OAuth 缓存。不要自动重置凭据或关闭系统安全策略。准备器和模板的用法见 README。
+用戶要求診斷時，優先讀取脫敏錯誤；不展示憑據、Token、完整環境變量或 OAuth 緩存。不要自動重置憑據或關閉系統安全策略。準備器和模板的用法見 README。

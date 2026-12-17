@@ -61,7 +61,7 @@
 
 ## Codex 插件分发（2026-12-02）
 
-首次安装与日常使用见 [Codex 插件安装与使用指南](codex-plugin/GUIDE.zh-CN.md)（2026-12-03），涵盖团队包安装、个人 OAuth、只读验证、任务提取/审核/导入及故障处理。
+首次安装与日常使用见 [Codex 插件安装与使用指南](codex-plugin/GUIDE.zh-Hant.md)（2026-12-03），涵盖团队包安装、个人 OAuth、只读验证、任务提取/审核/导入及故障处理。
 
 已整理独立的 Windows 桌面插件及团队 marketplace，见 [安装说明](codex-plugin/INSTALL.md)。干净分发源码位于 `codex-plugin/`；`python .\package-plugin.py` 仅按显式文件白名单生成 `dist/lark-meeting-tasks-0.1.0.zip`（插件）和 `dist/lark-meeting-tools-0.1.0.zip`（含 marketplace 的团队包）。输出已存在时拒绝覆盖。
 
@@ -71,7 +71,7 @@
 
 历史状态（2026-11-25）：按用户新规则补填 Project、支持多人 Owner，并明确采用 sitter → Zita。累计新增 28 条任务；原 13 条已使用 batchUpdate 按真实记录 ID 覆盖并全部回读确认，本次覆盖没有新增记录，线上全表仍为 59 条。28 条任务的 Project/Owner 均已核对。另有 5 项待业务定案或语义合并、2 项排除。详见 `revision-status.local.md`、`receipt-project-owner-revision.local.json` 和 `overwrite-13-receipt.local.json`；本地报告不提交到版本控制。历史会议日期不明，未据当前日期推算截止日。`payload-overwrite-ready.local.json` 已应用，不应再次提交。
 
-用户提供的 `C:/Users/stevenzhou/Downloads/.codex-plugin` 只有 `plugin.json`，相邻 `.app.json` 只有应用标识。它们不是 MCP 服务端源码，修改清单无法增加 Base 工具。已连接的两个 Lark MCP 只有知识文档能力，没有本次所需的 Base 字段/记录读写接口。
+用户提供的 `.codex-plugin` 只有 `plugin.json`，相邻 `.app.json` 只有应用标识。它们不是 MCP 服务端源码，修改清单无法增加 Base 工具。已连接的两个 Lark MCP 只有知识文档能力，没有本次所需的 Base 字段/记录读写接口。
 
 方案复用 [Lark 官方 OpenAPI MCP](https://github.com/larksuite/lark-openapi-mcp)，不自行维护另一套鉴权和 Lark API 服务。独立命名为 `lark_meeting_tasks`，不替换现有知识库 MCP。
 
@@ -100,7 +100,8 @@
 3. 在用户自己的 PowerShell 执行：
 
    ```powershell
-   Set-Location -LiteralPath 'J:\Vismed\lark-meeting-mcp'
+   # 在仓库根目录执行
+   Set-Location -LiteralPath '.'
    .\configure.ps1
    .\start.ps1 -Mode login
    ```
@@ -142,7 +143,8 @@ Codex 可使用全局或受信任项目的 `.codex/config.toml`；见 [官方 MC
 Python 3.10+，无需额外依赖。将 mapping.example.json 另存为 mapping.local.json，按 WORKFLOW.md 填真实映射与所选任务 ID。四份会议均纳入候选；只导入确认是行动、人员映射明确且查重后未存在的任务。
 
 ```powershell
-Set-Location -LiteralPath 'J:\Vismed\lark-meeting-mcp'
+# 在仓库根目录执行
+Set-Location -LiteralPath '.'
 python .\prepare-import.py --mapping .\mapping.local.json --schema .\schema.json --existing .\existing-records.json --output .\payload.json
 ```
 

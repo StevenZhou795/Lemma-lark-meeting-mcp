@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "lark_meeting_tasks": {
+      "url": "https://your-domain.example.com/mcp",
+      "headers": {
+        "Authorization": "Bearer ${LARK_MCP_TOKEN}"
+      },
+      "variables": [
+        {
+          "name": "LARK_MCP_TOKEN",
+          "title": "Lark Remote MCP Bearer Token",
+          "description": "远程 Streamable HTTP MCP 网关的 Bearer 访问令牌（与服务端 MCP_BEARER_TOKEN 一致）"
+        }
+      ]
+    }
+  }
+}

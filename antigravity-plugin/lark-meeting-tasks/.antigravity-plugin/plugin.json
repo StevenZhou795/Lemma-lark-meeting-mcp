@@ -1,0 +1,23 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "lark-meeting-tasks",
+  "displayName": "Lark Meeting Tasks",
+  "version": "1.0.0",
+  "description": "连接 Lark/飞书多维表格管理会议任务：从会议逐字稿提取行动项、核对人员与重复记录，并按要求批量写入或更新 Lark Base。",
+  "logo": "assets/logo.svg",
+  "author": {
+    "name": "Vismed"
+  },
+  "keywords": [
+    "lark",
+    "feishu",
+    "meeting",
+    "tasks",
+    "bitable"
+  ],
+  "suggestedPrompts": [
+    "从我指定的会议逐字稿提取任务，先列出任务和疑点，暂不写入表格",
+    "读取指定 Lark Base 表的字段和已有记录，核对人员和重复项",
+    "将核对无误的会议任务批量写入或更新到指定的 Lark Base 表"
+  ]
+}

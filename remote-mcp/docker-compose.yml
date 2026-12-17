@@ -1,0 +1,12 @@
+services:
+  lark-meeting-remote-mcp:
+    build: .
+    env_file:
+      - .env
+    environment:
+      HOST: "0.0.0.0"
+      PORT: "8787"
+      UPSTREAM_PORT: "13001"
+    ports:
+      - "127.0.0.1:8787:8787"
+    restart: unless-stopped

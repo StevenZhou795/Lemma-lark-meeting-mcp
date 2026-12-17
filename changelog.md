@@ -2,6 +2,8 @@
 
 ## 2026-12-03
 
+- 將 codex-plugin 分發目錄內的五份 Markdown 轉為繁體中文，指南更名為 GUIDE.zh-Hant.md，並同步更新連結與封裝清單。保留命令、識別碼及執行行為；備份目錄中現存的舊版 ZIP 後重新封裝 0.1.0 分發包，檢查 ZIP 完整性、白名單成員、Markdown 內容與本地連結。未登入或呼叫 Lark 業務 API。
+
 - Added a Chinese Codex plugin installation and usage guide with actual prerequisites, marketplace setup, personal OAuth, read-only validation, task preview/review/import/update prompts, offline inputs and troubleshooting. Linked it from INSTALL.md and the root README; added it to the future team ZIP allowlist. Checked against local scripts/templates and official client documentation. No client installation, login, live business API calls, business writes or ZIP replacement.
 
 ## 2026-12-02
